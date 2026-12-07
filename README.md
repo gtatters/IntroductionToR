@@ -8,7 +8,7 @@ An interactive Shiny app introducing the basics of R: packages, variables, array
 
 The app is organised into ten numbered tabs:
 
-1. **Packages** – what packages, functions and base R are, and loading a package with `library()`
+1. **Packages** – R as a calculator, what functions and arguments are, and loading a package with `library()`
 2. **Variables** – numbers and strings, assigning with `<-`, and what R keeps in memory
 3. **Arrays** – combining values with `c()`, checking type with `class()`, `length()` and `seq()`
 4. **Data Frames** – building a data frame, renaming columns with `names()`, and `str()`

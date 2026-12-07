@@ -11,6 +11,11 @@
 
 library(shiny)
 
+# Packages attached when the app starts. Anything a code box loads
+# with library() is detached again before the next run, so every
+# box starts fresh.
+base_search <- search()
+
 
 # ---------------------------------------------------------
 # Example data (also loaded into every code box)
@@ -53,6 +58,14 @@ fix_quotes <- function(x) {
 # Each: id, code (starting code), solution, hint (optional)
 # ---------------------------------------------------------
 exercises <- list(
+  ex_calc = list(id = "ex_calc",
+                 code = "2 + 2\n10 / 4\n3 * (2 + 5)"),
+  ex_func = list(id = "ex_func",
+                 code = "sqrt(16)                    # square root\nround(3.14159, digits = 2)  # round to 2 decimal places\nmean(c(4, 8, 15))           # average of three numbers"),
+  ex_nolib = list(id = "ex_nolib",
+                  code = "toTitleCase(\"statistics for biologists\")"),
+  ex_lib = list(id = "ex_lib",
+                code = "library(tools)\ntoTitleCase(\"statistics for biologists\")"),
   ex1 = list(id = "ex1", code = "a  2+2\na",
              solution = "a <- 2+2\na"),
   ex2 = list(id = "ex2", code = "b <- 10\na + b"),
@@ -130,6 +143,22 @@ exercises <- list(
 # text:   answers (accepted answers; spaces, quotes and () ignored)
 # ---------------------------------------------------------
 quiz_bank <- list(
+  
+  # ---- Tab 1: Packages ----
+  q0_1 = list(id = "q0_1", type = "single", shuffle = TRUE,
+              text = paste("You run some code and R replies: could not find function.",
+                           "If the function comes from a package, what is the most likely fix?"),
+              choices = c("Load the package with library()",
+                          "Restart your computer",
+                          "Reinstall R",
+                          "Put the function name in quotation marks"),
+              correct = 1,
+              msgs = c(paste("R can only use functions from packages that are loaded.",
+                             "(If the package has never been installed, you would need",
+                             "install.packages() first, but only once.)"),
+                       "Restarting clears R's memory, so the package still won't be loaded.",
+                       "The package just needs loading; R itself is fine.",
+                       "Quotation marks make text into a string, not a function.")),
   
   # ---- Tab 2: Variables ----
   q1_1 = list(id = "q1_1", type = "text",
@@ -502,28 +531,61 @@ ui <- fluidPage(
     tabPanel(
       tab_names[1],
       h3("R structure and terminology"),
-      p("R can do calculations, so you can use it like a calculator. More than",
-        " that, R is a statistical environment made up of ", st("packages"),
-        ". Packages are sets of ", st("functions"), ": each function does",
-        " something to the input you give it, depending on the code underneath.",
-        " All your packages are stored in your ", st("library"), "."),
-      p("When you download R, it comes with a basic set of packages that work",
-        " straight out of the box. This is called ", st("base R"), "."),
-      p("We can customise and expand what R can do by installing more packages,",
-        " which people write and share freely. Where possible, we will stick",
-        " to base R."),
-      p("Packages need to be ", st("loaded"), " each time you open R, or R",
-        " will not use them. For example, to use the package ", cd("MASS"),
-        ", you run the ", cd("library()"), " function at the start of",
-        " your script:"),
-      code_box("# set up MASS\nlibrary(MASS) # load the MASS package"),
       key_box(
         p(style = "margin-bottom:0;",
           st("About the code boxes in this tutorial: "),
-          "R runs right here in your web browser, so you can edit the code in",
-          " the boxes and press ", st("Run Code"), " to see what happens.",
+          "R runs right here in your web browser. You can edit the code in",
+          " the grey boxes and press ", st("Run Code"), " to see what happens.",
           " Each box starts fresh, with the example data already loaded.")
       ),
+      
+      h4("R as a calculator"),
+      p("At its simplest, R is a calculator. Press ", st("Run Code"),
+        " to see the answers, then try changing the numbers:"),
+      exercise_card(exercises$ex_calc),
+      
+      h4("Functions"),
+      p("Most of the work in R is done by ", st("functions"), ". A function",
+        " takes the input you put inside its brackets, does something with",
+        " it, and gives back a result. Think of a function as a kitchen",
+        " appliance: a toaster takes bread in and gives toast back."),
+      exercise_card(exercises$ex_func),
+      p("Some functions need extra settings, called ", st("arguments"),
+        ", separated by commas. In ", cd("round(3.14159, digits = 2)"),
+        ", the argument ", cd("digits = 2"), " tells ", cd("round()"),
+        " how many decimal places to keep."),
+      
+      h4("Packages"),
+      p("Functions are stored in ", st("packages"), ", and all your packages",
+        " are kept in your ", st("library"), ". When you download R, it comes",
+        " with a basic set of packages that work straight out of the box. This",
+        " is called ", st("base R"), ". People also write extra packages and",
+        " share them freely, but where possible we will stick to base R."),
+      p("Not every package is ", st("loaded"), " when R starts. The function ",
+        cd("toTitleCase()"), " capitalises titles, but it lives in a package",
+        " called ", cd("tools"), " that R doesn't load by default. Run this",
+        " and see what happens:"),
+      exercise_card(exercises$ex_nolib),
+      p("R can't find the function, because its package isn't loaded. The ",
+        cd("library()"), " function loads a package so R can use its",
+        " functions. Now run the same line with ", cd("library(tools)"),
+        " first:"),
+      exercise_card(exercises$ex_lib),
+      key_box(
+        p(st("Installing vs loading:")),
+        tags$ul(style = "margin-bottom:0;",
+                tags$li(cd("install.packages(\"name\")"), " downloads a package onto",
+                        " your computer. You only do this ", st("once"), "."),
+                tags$li(cd("library(name)"), " loads an installed package so you can",
+                        " use it. You do this ", st("every time"), " you open R,",
+                        " usually at the top of your script.")
+        )
+      ),
+      p("For example, the start of a script that uses the ", cd("MASS"),
+        " package would look like this:"),
+      code_box("# set up MASS\nlibrary(MASS) # load the MASS package"),
+      quiz_caption("Recap!"),
+      quiz_card(quiz_bank$q0_1),
       nav_buttons(1)
     ),
     
@@ -911,6 +973,12 @@ server <- function(input, output, session) {
       observeEvent(input[[paste0(ee$id, "_run")]], {
         code <- fix_quotes(input[[paste0(ee$id, "_code")]])
         ws   <- make_workspace()
+        
+        # Unload any packages a previous code box loaded
+        for (pk in setdiff(search(), base_search)) {
+          if (startsWith(pk, "package:"))
+            try(detach(pk, character.only = TRUE), silent = TRUE)
+        }
         out  <- character(0)
         err  <- NULL
         warn <- character(0)
