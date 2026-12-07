@@ -2,7 +2,7 @@
 
 An interactive Shiny app introducing the basics of R: packages, variables, arrays, data frames, factors and plotting. It runs entirely in the web browser (via [Shinylive](https://posit-dev.github.io/r-shinylive/)), so there is nothing to install to use it. R itself runs in the page, so students can edit and run real R code as they go.
 
-**Launch the app:** https://gtatters.github.io/IntroR/
+**Launch the app:** https://gtatters.github.io/IntroductionToR/
 
 ## What it covers
 
